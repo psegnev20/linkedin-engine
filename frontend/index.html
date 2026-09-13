@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linkedin-engine</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="barra">
+  <h1>linkedin-engine</h1>
+  <nav>
+    <a href="index.html" class="activo">Dashboard</a>
+    <a href="historico.html">Histórico</a>
+  </nav>
+  <div class="estado" id="estado">leyendo configuración</div>
+</header>
+
+<main class="rejilla">
+
+  <section class="columna">
+    <h2>Fuentes disponibles</h2>
+    <div id="lista-fuentes"><p class="cargando">cargando</p></div>
+
+    <details id="alta">
+      <summary>Añadir fuente</summary>
+
+      <label for="alta-archivo">Archivo .md o .txt</label>
+      <input type="file" id="alta-archivo" accept=".md,.markdown,.txt">
+
+      <label for="alta-titulo">Título</label>
+      <input type="text" id="alta-titulo" placeholder="Se extrae del documento si lo dejas vacío">
+
+      <div class="fila">
+        <div>
+          <label for="alta-categoria">Categoría</label>
+          <select id="alta-categoria">
+            <option value="deliverable">deliverable</option>
+            <option value="tesis_noticia">tesis_noticia</option>
+            <option value="idea">idea</option>
+            <option value="general">general</option>
+          </select>
+        </div>
+        <div>
+          <label for="alta-idioma">Idioma del material</label>
+          <select id="alta-idioma">
+            <option value="es">es</option>
+            <option value="en">en</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="alta-tags">Etiquetas separadas por comas</label>
+      <input type="text" id="alta-tags" placeholder="macro, fx, w4">
+
+      <label for="alta-texto">O pega el texto directamente</label>
+      <textarea id="alta-texto" rows="6" placeholder="Mínimo 300 palabras"></textarea>
+
+      <div class="acciones">
+        <button id="btn-guardar-fuente">Guardar fuente</button>
+        <span id="alta-aviso" class="nota"></span>
+      </div>
+    </details>
+
+    <details id="rutas">
+      <summary>Fuentes accesibles del vault</summary>
+      <p class="nota">Una ruta por línea, relativa a la raíz del vault. Solo se lee lo que esté
+        aquí, y solo al generar el borrador.</p>
+      <textarea id="rutas-texto" rows="6"></textarea>
+      <div class="acciones">
+        <button id="btn-guardar-rutas" class="secundario">Guardar rutas</button>
+        <span id="rutas-aviso" class="nota"></span>
+      </div>
+    </details>
+  </section>
+
+  <section class="trabajo" id="trabajo">
+    <div class="vacio">Elige una fuente de la izquierda para empezar. La primera que marques
+      es el eje del post. Las siguientes entran como contexto.</div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

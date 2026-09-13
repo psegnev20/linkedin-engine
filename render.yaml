@@ -1,0 +1,25 @@
+# Despliegue de la demo pública (Bloque 8).
+#
+# Este servicio NUNCA invoca Claude Code: no hay sesión autenticada en un
+# servidor público. Arranca con LE_MODO_DEMO=1, que devuelve un borrador de
+# ejemplo y lo marca como tal en la interfaz.
+#
+# La base de datos es la ficticia de demo/datos_demo.py. El disco de Render en
+# plan gratuito es efímero: la base se regenera en cada build y se pierde lo que
+# un visitante cree durante su visita. Para una demo es el comportamiento
+# deseado, no una limitación a resolver.
+
+services:
+  - type: web
+    name: linkedin-engine-demo
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python db/init_db.py --ruta db/demo.db --seed --demo"
+    startCommand: "uvicorn backend.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: LE_MODO_DEMO
+        value: "1"
+      - key: LE_DB_PATH
+        value: "db/demo.db"
+      - key: PYTHON_VERSION
+        value: "3.12.0"

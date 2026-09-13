@@ -1,0 +1,18 @@
+# Configuración local: contiene la ruta del vault
+config.json
+
+# Bases de datos
+*.db
+*.db-journal
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Editor / SO
+.DS_Store
+.vscode/
+.idea/

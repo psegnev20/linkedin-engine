@@ -1,0 +1,27 @@
+{
+  "vault_root": "/ruta/absoluta/a/SN20_Brain",
+  "rutas_accesibles": [
+    "200_CALENDAR/cycles",
+    "100_KNOWLEDGE/110_Finance_&_Economics",
+    "000_SYSTEM/memory/decision_log.md"
+  ],
+  "db_path": "db/linkedin_engine.db",
+  "modo_demo": false,
+  "claude_cli": "claude",
+  "claude_timeout_s": 600,
+  "limites_lectura": {
+    "max_archivos": 12,
+    "max_chars_por_archivo": 8000,
+    "max_chars_total": 60000
+  },
+  "post": {
+    "idioma_por_defecto": "en",
+    "longitud_min_caracteres": 1200,
+    "longitud_max_caracteres": 1800,
+    "voice_profile_version": "v3",
+    "voice_config": "E"
+  },
+  "ingesta": {
+    "min_palabras": 300
+  }
+}
