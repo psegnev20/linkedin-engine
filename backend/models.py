@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 Categoria = Literal["deliverable", "tesis_noticia", "idea", "general"]
 Idioma = Literal["es", "en"]
-OrigenTipo = Literal["vault_file", "upload", "llm_summary", "manual"]
+OrigenTipo = Literal["vault_file", "upload", "llm_summary", "manual", "url"]
 Rol = Literal["eje_central", "contexto_adicional"]
 
 
@@ -41,6 +41,16 @@ class PeticionGenerar(BaseModel):
     fuente_eje_id: int
     fuentes_contexto_ids: list[int] = []
     idioma: Idioma | None = None
+
+
+class FuenteDesdeUrl(BaseModel):
+    """Ingesta por enlace. El backend descarga y extrae el artículo; el vault no interviene."""
+
+    url: str = Field(min_length=8)
+    categoria: Categoria
+    idioma: Idioma = "es"
+    titulo: str = ""
+    tags: str | None = None
 
 
 class RutasAccesibles(BaseModel):

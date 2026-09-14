@@ -13,8 +13,9 @@ Live demo: *pending deployment.* It runs on fictional data and does not call the
 
 ## What it does
 
-1. I upload a document, or paste it. It becomes a `fuente` row. Minimum 300 words, enforced
-   server side.
+1. I upload a document (`.md`, `.txt`, `.pdf`, `.docx`), paste a link to an article, or paste
+   the text. Where it comes from does not matter: a vault note, an email, a newsletter, a work
+   report. It becomes a `fuente` row. Minimum 300 words, enforced server side after extraction.
 2. I pick one source as the axis of the post, and optionally others as context.
 3. I list which vault paths the system may read. Only those paths, read only at this step.
 4. The system builds a prompt: the sources, the vault context, and my voice profile. It shows
@@ -46,6 +47,7 @@ pip install -r requirements.txt
 
 cp config.example.json config.json      # set vault_root to your own path
 python db/init_db.py --seed             # creates db/linkedin_engine.db with example rows
+python db/migrar.py                     # only for a database created before schema v1.1
 
 uvicorn backend.main:app --reload --port 8000
 ```
@@ -84,7 +86,8 @@ LE_MODO_DEMO=1 LE_DB_PATH=db/demo.db uvicorn backend.main:app --port 8000
 ## Layout
 
 ```
-backend/    FastAPI app, vault reader, prompt builder, Claude Code runner, draft auditor
+backend/    FastAPI app, vault reader, text extractors (PDF, DOCX, URL), prompt builder,
+            Claude Code runner, draft auditor
 frontend/   Two pages, dashboard and history
 db/         schema.sql, init script, example rows
 demo/       fictional dataset for the public deployment

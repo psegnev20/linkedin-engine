@@ -1,4 +1,4 @@
--- linkedin-engine — schema v1
+-- linkedin-engine — schema v1.1 (v1 + origen_tipo 'url')
 -- Especificación: Input_Sistema_LinkedIn_SegundoCerebro.md §3.1
 --
 -- Decisión de diseño: una sola tabla de contenido (`fuente`) en lugar de tres
@@ -26,9 +26,11 @@ CREATE TABLE IF NOT EXISTS fuente (
 
     idioma      TEXT    NOT NULL CHECK (idioma IN ('es', 'en')),
 
-    -- Columna que absorbe la variedad de formatos de entrada.
+    -- Columna que absorbe la variedad de formatos de entrada. 'url' se añadió
+    -- el 13 de septiembre de 2026 (ingesta por enlace, docs/decisiones.md §5).
+    -- Una base ya creada con el CHECK anterior se migra con db/migrar.py.
     origen_tipo TEXT    NOT NULL
-                CHECK (origen_tipo IN ('vault_file', 'upload', 'llm_summary', 'manual')),
+                CHECK (origen_tipo IN ('vault_file', 'upload', 'llm_summary', 'manual', 'url')),
 
     -- Trazabilidad opcional. Nunca una dependencia estructural.
     origen_ref  TEXT,

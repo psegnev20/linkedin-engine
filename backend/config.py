@@ -33,7 +33,7 @@ POR_DEFECTO = {
         "idioma_por_defecto": "en",
         "longitud_min_caracteres": 1200,
         "longitud_max_caracteres": 1800,
-        "voice_profile_version": "v3",
+        "voice_profile_version": "v4",
         "voice_config": "E",
     },
     "ingesta": {"min_palabras": 300},

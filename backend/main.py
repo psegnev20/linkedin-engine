@@ -18,8 +18,22 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend import auditor, claude_runner, config, database, prompt_builder, vault_reader
-from backend.models import FuenteEntrada, PeticionGenerar, PeticionPrompt, RutasAccesibles
+from backend import (
+    auditor,
+    claude_runner,
+    config,
+    database,
+    extractores,
+    prompt_builder,
+    vault_reader,
+)
+from backend.models import (
+    FuenteDesdeUrl,
+    FuenteEntrada,
+    PeticionGenerar,
+    PeticionPrompt,
+    RutasAccesibles,
+)
 
 RAIZ = Path(__file__).resolve().parent.parent
 FRONTEND = RAIZ / "frontend"
@@ -157,37 +171,79 @@ async def subir_fuente(
     tags: str = Form(""),
 ):
     """
-    Sube el documento eje del Paso 1. Acepta .md y .txt.
+    Sube el documento eje del Paso 1. Acepta .md, .markdown, .txt, .pdf y .docx.
 
     Nota deliberada: subir un archivo NO consulta el vault. La lectura del vault
-    ocurre solo al generar el draft (§2.1, aclaración sobre el Paso 2).
+    ocurre solo al generar el draft (§2.1, aclaración sobre el Paso 2). Da igual
+    de dónde venga el documento: una nota del vault, un email, un informe, un
+    artículo. Todo acaba en la misma columna `contenido`.
     """
-    if not archivo.filename.lower().endswith((".md", ".txt", ".markdown")):
-        raise HTTPException(415, "Solo .md, .markdown o .txt.")
-
-    crudo = (await archivo.read()).decode("utf-8", errors="replace")
+    nombre = archivo.filename or ""
+    ext = Path(nombre).suffix.lower()
+    if ext not in extractores.EXTENSIONES_ADMITIDAS:
+        raise HTTPException(
+            415, "Formato no admitido. Vale " + ", ".join(extractores.EXTENSIONES_ADMITIDAS) + "."
+        )
 
     try:
-        nota = frontmatter.loads(crudo)
-        cuerpo, meta = nota.content.strip(), nota.metadata
-    except Exception:
-        cuerpo, meta = crudo.strip(), {}
+        crudo = extractores.extraer_archivo(nombre, await archivo.read())
+    except extractores.ErrorExtraccion as e:
+        raise HTTPException(422, str(e))
+
+    meta: dict = {}
+    if ext in extractores.EXTENSIONES_TEXTO:
+        try:
+            nota = frontmatter.loads(crudo)
+            cuerpo, meta = nota.content.strip(), nota.metadata
+        except Exception:
+            cuerpo = crudo.strip()
+    else:
+        cuerpo = crudo.strip()
 
     if not titulo.strip():
         encabezado = re.search(r"^#\s+(.+)$", cuerpo, flags=re.MULTILINE)
         titulo = str(meta.get("titulo") or meta.get("title") or "") or (
-            encabezado.group(1).strip() if encabezado else Path(archivo.filename).stem
+            encabezado.group(1).strip() if encabezado else Path(nombre).stem
         )
 
+    # El mínimo se mide sobre el texto ya extraído y limpio, nunca sobre el
+    # binario: un PDF con mucho formato cuenta palabras raras antes de limpiar.
     validar_minimo(cuerpo)
 
     nuevo_id = database.ejecutar(
         """INSERT INTO fuente
            (categoria, titulo, contenido, idioma, origen_tipo, origen_ref, tags)
            VALUES (?, ?, ?, ?, 'upload', ?, ?)""",
-        (categoria, titulo.strip(), cuerpo, idioma, archivo.filename, tags or None),
+        (categoria, titulo.strip(), cuerpo, idioma, nombre, tags or None),
     )
     return leer_fuente(nuevo_id)
+
+
+@app.post("/api/fuentes/url", status_code=201)
+def crear_fuente_desde_url(datos: FuenteDesdeUrl):
+    """
+    Ingesta por enlace: descarga la página, extrae el contenido principal con
+    trafilatura y lo guarda como fuente con origen_tipo 'url'. Mismo mínimo de
+    300 palabras y mismo flujo que cualquier otra fuente. No toca el vault.
+    """
+    try:
+        url = extractores.validar_url(datos.url)
+        articulo = extractores.extraer_url(url)
+    except extractores.ErrorExtraccion as e:
+        raise HTTPException(422, str(e))
+
+    validar_minimo(articulo["texto"])
+
+    titulo = datos.titulo.strip() or articulo["titulo"] or url
+    nuevo_id = database.ejecutar(
+        """INSERT INTO fuente
+           (categoria, titulo, contenido, idioma, origen_tipo, origen_ref, tags)
+           VALUES (?, ?, ?, ?, 'url', ?, ?)""",
+        (datos.categoria, titulo, articulo["texto"], datos.idioma, url, datos.tags or None),
+    )
+    fuente = leer_fuente(nuevo_id)
+    fuente["extraccion"] = {"autor": articulo["autor"], "fecha": articulo["fecha"]}
+    return fuente
 
 
 # ---------------------------------------------------------------------------
@@ -293,7 +349,7 @@ def auditar_post(post_id: int):
 # ---------------------------------------------------------------------------
 @app.get("/api/posts")
 def listar_posts():
-    posts = database.filas("SELECT * FROM post ORDER BY creado_en DESC")
+    posts = database.filas("SELECT * FROM post ORDER BY creado_en DESC, id DESC")
     if not posts:
         return []
     vinculos = database.filas(

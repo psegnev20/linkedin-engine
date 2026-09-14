@@ -26,8 +26,15 @@
     <details id="alta">
       <summary>Añadir fuente</summary>
 
-      <label for="alta-archivo">Archivo .md o .txt</label>
-      <input type="file" id="alta-archivo" accept=".md,.markdown,.txt">
+      <p class="nota">El texto puede venir de cualquier sitio: una nota del vault, un email, un
+        artículo, un informe de trabajo. El origen no cambia nada del proceso. Sube un archivo,
+        pega un enlace o pega el texto directamente. Mínimo 300 palabras en todos los casos.</p>
+
+      <label for="alta-archivo">Archivo .md, .txt, .pdf o .docx</label>
+      <input type="file" id="alta-archivo" accept=".md,.markdown,.txt,.pdf,.docx">
+
+      <label for="alta-url">O un enlace a un artículo o newsletter</label>
+      <input type="text" id="alta-url" placeholder="https://..." inputmode="url">
 
       <label for="alta-titulo">Título</label>
       <input type="text" id="alta-titulo" placeholder="Se extrae del documento si lo dejas vacío">

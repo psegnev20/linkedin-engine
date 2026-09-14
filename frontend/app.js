@@ -271,8 +271,8 @@ function filaAuditoria(c) {
       : c.pasa === false
       ? '<span class="falla">falla</span>'
       : '<span class="manual">manual</span>';
-  return `<tr>
-    <td class="num">${c.n}</td>
+  return `<tr class="bloque-${escapar(c.bloque || "voz")}">
+    <td class="num">${escapar(c.n)}</td>
     <td>${escapar(c.criterio)}${c.nota ? `<br><span class="nota">${escapar(c.nota)}</span>` : ""}</td>
     <td class="num">${escapar(c.valor)}</td>
     <td class="num">${escapar(c.umbral)}</td>
@@ -304,7 +304,10 @@ function dibujarBorrador(datos) {
 
      <h3>Auditoría contra la rúbrica del voice profile</h3>
      ${veredicto}
-     <p class="nota">${a.caracteres} caracteres, ${a.palabras} palabras, ${a.frases} frases.</p>
+     <p class="nota">${a.caracteres} caracteres, ${a.palabras} palabras, ${a.frases} frases.
+     Aparte de la voz: ${a.fallos_ia ?? 0} señales de texto generado (IA) y ${a.fallos_algoritmo ?? 0}
+     fallos de formato para el algoritmo (A). No cuentan para el veredicto de regenerar, pero
+     cualquiera de ellas se corrige antes de publicar.</p>
      <table>
        <thead><tr><th>#</th><th>Criterio</th><th>Medido</th><th>Umbral</th><th></th></tr></thead>
        <tbody>${a.criterios.map(filaAuditoria).join("")}</tbody>
@@ -324,16 +327,21 @@ function dibujarBorrador(datos) {
 async function guardarFuente() {
   const aviso = $("#alta-aviso");
   const archivo = $("#alta-archivo").files[0];
+  const url = $("#alta-url").value.trim();
   const texto = $("#alta-texto").value.trim();
   aviso.textContent = "";
 
-  if (!archivo && !texto) {
-    aviso.textContent = "Sube un archivo o pega el texto.";
+  if (!archivo && !url && !texto) {
+    aviso.textContent = "Sube un archivo, pega un enlace o pega el texto.";
     return;
   }
 
+  const boton = $("#btn-guardar-fuente");
+  boton.disabled = true;
+
   try {
     if (archivo) {
+      aviso.textContent = "extrayendo texto del archivo";
       const fd = new FormData();
       fd.append("archivo", archivo);
       fd.append("categoria", $("#alta-categoria").value);
@@ -341,6 +349,19 @@ async function guardarFuente() {
       fd.append("titulo", $("#alta-titulo").value);
       fd.append("tags", $("#alta-tags").value);
       await api("/api/fuentes/upload", { method: "POST", body: fd });
+    } else if (url) {
+      aviso.textContent = "descargando y extrayendo el artículo";
+      await api("/api/fuentes/url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url,
+          categoria: $("#alta-categoria").value,
+          idioma: $("#alta-idioma").value,
+          titulo: $("#alta-titulo").value,
+          tags: $("#alta-tags").value || null,
+        }),
+      });
     } else {
       const titulo = $("#alta-titulo").value.trim();
       if (!titulo) {
@@ -361,6 +382,7 @@ async function guardarFuente() {
       });
     }
     $("#alta-archivo").value = "";
+    $("#alta-url").value = "";
     $("#alta-texto").value = "";
     $("#alta-titulo").value = "";
     $("#alta-tags").value = "";
@@ -368,6 +390,8 @@ async function guardarFuente() {
     await cargarFuentes();
   } catch (e) {
     aviso.textContent = e.message;
+  } finally {
+    boton.disabled = false;
   }
 }
 
