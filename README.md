@@ -21,8 +21,8 @@ Live demo: *pending deployment.* It runs on fictional data and does not call the
 4. The system builds a prompt: the sources, the vault context, and my voice profile. It shows
    the prompt in an editable box. What runs is what is in that box.
 5. It calls Claude Code as a subprocess and stores the draft.
-6. It audits the draft against eight measurable criteria from my voice profile and shows where
-   it fails.
+6. It audits the draft with 20 checks and shows me where it fails: 13 ask if it sounds like me,
+   3 look for typical AI patterns and 4 are about reach on LinkedIn.
 
 Editing and publishing happen outside the tool. It never posts anything.
 
@@ -80,8 +80,8 @@ LE_MODO_DEMO=1 LE_DB_PATH=db/demo.db uvicorn backend.main:app --port 8000
 - It reads the vault, it never writes to it.
 - The voice profile configuration it uses is specified but not yet validated by a blind test,
   so every draft still needs a full read before it goes anywhere.
-- The automated audit measures six of the eight rubric criteria. The other two, concrete
-  anchoring and biographical leakage, are not automatable and are marked for manual review.
+- The audit only measures 18 of the 20 checks. The other two (concrete anchoring and
+  biographical leakage) can't be automated, so they're marked for me to review by hand.
 
 ## Layout
 
